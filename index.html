@@ -182,7 +182,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>{const [h,m]=t.split(':').map(Number);return ((h-1)%12+1)+':'+String(m).padStart(2,'0')};
 const last=n=>n.split(' ').slice(-1)[0];
-const names=(d,t)=>d.teams[t].map(last).join(' · ');
+const short=n=>{const p=n.trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0]+'.':p[0]};
+const names=(d,t)=>d.teams[t].map(short).join(' · ');
 
 let results={}, shoots={}, db=null, mode='connecting', cur='g', picks={}, lastUndo=null, flash=null;
 
