@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3v3 tournament tracker</title>
+<meta name="claude:search" content="A courtside tracker for a 3-on-3 basketball tournament with girls and boys divisions. The court is split into left and right sides with one card per hoop showing the game playing now, big buttons to tap the winner, and who is up next; standings with a playoff line, a grid of all games, and team rosters follow in separate panels. Blue and gold for boys, pink and coral for girls, built for a phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: courtside clipboard, quick and unambiguous for a teacher holding a phone
+   IDEA: the gym itself: left side and right side of the floor, one card per hoop
+   PICTURE: each hoop shows the game playing now (two big winner buttons) and who is up next
+   COLOUR and TYPE: from the Canva team pages: boys blue #1b48ab + gold #ffcc33, girls pink #ffcdcd + coral #ff9999; Barlow Condensed headings, Barlow text
+   LAYOUT: header band, court (left side / right side), standings and all games as separate white panels, teams */
+:root{color-scheme:light dark;--bg:light-dark(#e6ecf7,#081029);--panel:light-dark(#ffffff,#111b40);--ink:light-dark(#0d1530,#eef1fb);--mute:light-dark(#525c80,#a3aed3);--line:light-dark(#d3dbec,#2a3870);--tint:light-dark(#d4ddf1,#0d1838);--deck:light-dark(#f2f5fc,#0d1738);--brand:#1b48ab;--bink:#fff;--acc:#ffcc33;--accink:#2d2100;--hdr:#1b48ab;--hink:#fff;--tray:#0f2f78;--tabon:#ffcc33;--tabonink:#2d2100;--soft:#5c7fd1;--sub:#dbe4ff;--onbg:light-dark(#e6ecfa,#1b2a5e);--warn:light-dark(#8a4b00,#ffc477)}
+body.g{--bg:light-dark(#fbeded,#1c0e12);--panel:light-dark(#ffffff,#2a161c);--ink:light-dark(#1a0a0c,#fbeef0);--mute:light-dark(#704950,#d6a9af);--line:light-dark(#efc6c9,#4d2a31);--tint:light-dark(#f7d6d7,#26121a);--deck:light-dark(#fff5f5,#22121a);--brand:#ff9999;--bink:#1a0a0c;--acc:#ff9999;--accink:#1a0a0c;--hdr:#ffcdcd;--hink:#1a0a0c;--tray:#ff9999;--tabon:#ffffff;--tabonink:#1a0a0c;--soft:#e57f86;--sub:#4a1d22;--onbg:light-dark(#ffeaea,#4a2228)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 max(3vw,12px)}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.05;margin:0}
+h2{font-size:26px;line-height:1.1;margin:0}
+header{background:var(--hdr);color:var(--hink);padding:16px 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.tabs{display:flex;gap:6px;background:var(--tray);border-radius:12px;padding:5px}
+.tabs a{color:var(--hink);text-decoration:none;font:700 22px "Barlow Condensed",sans-serif;padding:8px 26px;border-radius:9px;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--tabon);color:var(--tabonink)}
+.pill{display:inline-block;margin-top:6px;border:1px solid var(--soft);border-radius:99px;padding:2px 10px;font-size:13px;color:var(--sub)}
+.pill.live{background:#174d2c;border-color:#2f8a52;color:#dff5e6}
+.hbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tbtn{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--soft);background:transparent;color:var(--hink);font:700 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--tabon);color:var(--tabonink);border-color:var(--tabon)}
+main{padding:20px 0 48px;display:grid;gap:24px}
+.timer{position:sticky;top:8px;z-index:5;width:calc(100% - 2*max(3vw,12px));max-width:calc(1240px - 2*max(3vw,12px));margin:0 auto;background:var(--panel);border:2px solid var(--brand);border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;box-shadow:0 4px 16px #0d153026}
+.timer[hidden]{display:none}
+.tdisp{font:700 clamp(48px,9vw,72px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}
+.timer.low .tdisp{color:var(--warn)}
+.timer.over{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.tctl,.tlen{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.timer button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:inherit;font:600 16px Barlow,sans-serif;cursor:pointer}
+.timer .go{background:var(--brand);border-color:var(--brand);color:var(--bink);font-size:18px;min-width:6em}
+.timer .on{border-color:var(--brand);background:var(--onbg)}
+.timer.over button{border-color:#00000033}
+.shead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;margin:0 0 12px}
+.shead p{margin:0;color:var(--mute);font-size:15px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 3px #0d153014}
+.sides{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:700px){.sides{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.side{background:var(--tint);border-radius:18px;padding:10px 12px 12px}
+.sidelab{font:700 18px "Barlow Condensed",sans-serif;color:var(--ink);margin:0 4px 8px}
+.hoops{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.hoop{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 4px #0d153026}
+.hoop h3{margin:0;background:var(--brand);color:var(--bink);font-size:24px;line-height:1.2;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hoop h3 span{font:600 15px Barlow,sans-serif;text-align:right}
+.now{padding:12px 12px 14px;display:grid;gap:6px}
+.lab{font-size:14px;font-weight:700;color:var(--ink)}
+.tb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:62px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tb:hover:not(:disabled){border-color:var(--acc)}
+.tb:focus-visible,.sb:focus-visible,.so button:focus-visible,.tabs a:focus-visible,.timer button:focus-visible,.tbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tb .num{font-size:34px;line-height:1;min-width:1.4em;text-align:center}
+.tb b{font-weight:700;font-size:17px}
+.tb small{display:block;color:var(--mute);font-size:14px;line-height:1.3}
+.tb:disabled{cursor:default;border-style:dashed;color:var(--mute);background:transparent}
+.vs{font-size:13px;color:var(--mute);text-align:center;line-height:1}
+.wait{font-size:14px;color:var(--warn);font-weight:700;margin:4px 0 0}
+.deck{margin-top:auto;background:var(--deck);border-top:2px solid var(--line);padding:10px 14px 12px}
+.deck .lab{color:var(--mute);margin-bottom:2px}
+.dt{line-height:1.3;padding:3px 0}
+.dt b{font-weight:700;display:block}
+.dt span{color:var(--mute);font-size:14px;display:block}
+.empty{padding:22px 14px;color:var(--mute);font-weight:600}
+.champ{background:var(--acc);color:var(--accink);border-radius:14px;padding:12px 16px;font:700 24px "Barlow Condensed",sans-serif;margin-bottom:16px}
+.alert{background:var(--panel);border:3px solid var(--acc);border-radius:14px;padding:12px 16px;margin-bottom:16px;font-weight:600}
+.so{background:var(--panel);border:3px solid var(--acc);border-radius:14px;padding:14px;margin-top:16px}
+.so h2{margin-bottom:6px}
+.so .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.so button{min-height:44px;padding:6px 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.so button.picked{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.so .act{background:var(--brand);color:var(--bink);border-color:var(--brand)}
+.so button:disabled{opacity:.5;cursor:default}
+.cols{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));align-items:start}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:700}
+td.r,th.r{text-align:right}
+td small{display:block;color:var(--mute);font-size:14px}
+tr.out td{color:var(--mute)}
+tr.line td{background:var(--acc);color:var(--accink);font-weight:700;font-size:13px;text-align:center;padding:3px 10px;border:0}
+.seed{font:700 20px "Barlow Condensed",sans-serif}
+.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-left:6px;white-space:nowrap;color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+details.note summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.games th,.games td{text-align:center;padding:7px 4px}
+.games th:first-child,.games td:first-child{text-align:left;padding-left:2px}
+.games tbody tr:nth-child(odd) td{background:var(--deck)}
+.games tr.po td:first-child .rn{color:var(--ink)}
+.rn{font:700 17px "Barlow Condensed",sans-serif;line-height:1.1;white-space:nowrap}
+.pt{font-size:12px;color:var(--mute)}
+.gc{white-space:nowrap;font-size:13px;color:var(--mute)}
+.sb{min-height:34px;min-width:34px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.sb.won{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+.sb:disabled{cursor:default}
+.lbl{font-size:13px;color:var(--mute);white-space:nowrap}
+.po .gc{white-space:normal}
+.sh{display:none}
+.roster{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+.roster div{background:var(--deck);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.roster .num{font-size:22px;display:block}
+.scroll{overflow-x:auto}
+.wipe{margin-top:14px;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--warn);font:600 15px Barlow,sans-serif;cursor:pointer}
+.wipe.armed{background:#b3261e;border-color:#b3261e;color:#fff}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0d1530;color:#fff;border-radius:12px;padding:10px 14px;display:none;gap:12px;align-items:center;box-shadow:0 6px 24px #0005;z-index:9;max-width:calc(100vw - 24px)}
+.toast.show{display:flex}
+.toast span{white-space:nowrap}.toast button{flex:none;background:var(--acc);color:var(--accink);border:0;border-radius:8px;min-height:40px;padding:0 14px;font:700 16px Barlow,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.hoop{transition:box-shadow .2s}.hoop.flash{box-shadow:0 0 0 4px var(--acc)}}
+@media(max-width:600px){.sec{padding:12px;border-radius:14px}.side{padding:8px 8px 10px}.timer{padding:8px 10px;gap:6px 12px}.tlen{gap:5px}.timer .tlen button{padding:0 8px;font-size:15px}
+  th,td{padding:8px 5px}.hide-s{display:none}.games th,.games td{padding:6px 2px}.sb{min-width:30px;padding:0 4px;font-size:14px}.gc{font-size:12px}.rn{font-size:15px}.lg{display:none}.sh{display:inline}.games tr:not(.po) .v{display:inline-block;width:3px;overflow:hidden;vertical-align:middle;color:transparent}.sb{min-width:28px}.lbl{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div><h1>3v3 Chanukah Tournament</h1><span class="pill" id="sync">Connecting…</span></div>
+  <div class="hbar"><nav class="tabs" aria-label="Division"><a href="#girls" id="tab-g">Girls</a><a href="#boys" id="tab-b">Boys</a></nav><button class="tbtn" id="ttoggle" aria-pressed="false">Timer</button></div>
+</div></header>
+<main>
+  <div class="timer" id="timer" hidden>
+    <div class="tdisp" id="tdisp">4:00</div>
+    <div class="tctl"><button class="go" id="tgo">Start</button><button id="treset">Reset</button></div>
+    <div class="tlen"><button data-len="120">2 min</button><button data-len="240">4 min</button><button data-len="300">5 min</button><button data-adj="-30">&minus;30 s</button><button data-adj="30">+30 s</button></div>
+  </div>
+  <section class="wrap" aria-labelledby="court-h">
+    <div id="top"></div>
+    <div class="shead"><h2 id="court-h">On the court</h2><p>When a game ends, tap the team that won.</p></div>
+    <div id="hoops"></div><div id="shoot"></div>
+  </section>
+  <div class="wrap cols"><section class="sec" id="standings"></section><section class="sec" id="schedule"></section></div>
+  <div class="wrap"><section class="sec"><div class="shead"><h2>Teams</h2></div><div class="roster" id="teams"></div></section></div>
+</main>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo">Undo</button></div>
+<script>
+{
+const T=s=>s.split(',');
+const DIVS={
+ g:{name:'Girls',draw:[10,2,3,7,4,6,11,9,1,8,5],sides:[['Left side',[1]],['Right side',[2]]],teams:{
+  1:T('Keira Fogel,Georgette Frommer,Olivia Pines'),2:T('Sydney Brenner,Aria Halali,Winnie Herman'),3:T('Kira Edell,Sarah Kessler,Joelle Kestenbaum'),
+  4:T('Noa Bleier,Alexandra Lieberman,Grace Pinewski'),5:T('Layla Csillag,Emmy Gdanski,Emma Weitzner'),6:T('Liya Dushey,Joelle Rosen,Lily Schwebel'),
+  7:T('Claire Ausubel,Remy Gewirtz,Bella Lauer'),8:T('Emily Banda,Nora Schwalb,Bella Schwalbe'),9:T('Shayna Alter,Kaydin Herman,Phoebe Yunger'),
+  10:T('Ziva McCormick,Paige Schmell,Livia Seligsohn'),11:T('Amelia Attias,Morgan Blumstein,Katie Dyckman')},
+  prelim:[['10:20',[[7,9],[11,8]]],['10:27',[[3,6],[5,1]]],['10:34',[[10,4],[2,7]]],['10:41',[[3,11],[6,9]]],['10:48',[[4,2],[5,8]]],['10:55',[[1,10]]]],
+  po:[{id:'qf1',t:'11:02',h:1,r:'Quarterfinal 1',a:{s:1},b:{s:8}},{id:'qf2',t:'11:02',h:2,r:'Quarterfinal 2',a:{s:4},b:{s:5}},
+      {id:'qf3',t:'11:09',h:1,r:'Quarterfinal 3',a:{s:2},b:{s:7}},{id:'qf4',t:'11:09',h:2,r:'Quarterfinal 4',a:{s:3},b:{s:6}},
+      {id:'sf1',t:'11:16',h:1,r:'Semifinal 1',a:{w:'qf1'},b:{w:'qf2'}},{id:'sf2',t:'11:16',h:2,r:'Semifinal 2',a:{w:'qf3'},b:{w:'qf4'}},
+      {id:'f',t:'11:23',h:1,r:'Final',a:{w:'sf1'},b:{w:'sf2'}},{id:'staff',t:'11:30',h:1,r:'Champion v Staff',a:{w:'f'},b:{staff:1}}]},
+ b:{name:'Boys',draw:[7,2,4,3,16,18,12,13,8,6,15,14,5,17,9,1,10,11],sides:[['Left side',[1,2]],['Right side',[3,4]]],teams:{
+  1:T('David Elias,Jacob Illouz,Josh Pavel'),2:T('Jacob Gabbay,Rome Glezerman,Harrison Setton'),3:T('Jack Blumenthal,Eli Pinewski,Jacob Weingarten'),
+  4:T('Eitan Brickman,Oscar Lichtman,James Moskovic'),5:T('Robert Kushner,Noah Lauer,Jakey Rich'),6:T('Charlie Feldman,Phin Lazar,Charlie Straus'),
+  7:T('Henry Marcovici,William Mirvis,Ami Sommer'),8:T('Abe Dauber,Kai Shoshany,George Yunger'),9:T('Jake Kaminetzky,Philip Klein,Matthew Silberman'),
+  10:T('Daniel Ehrenfeld,Howie Ness,Jonathan Sulemanoff'),11:T('Jared Greenspan,Raphi Greenspan,Miles Zupnick'),12:T('Jacob Kret,David Schwalbe,Adin Tuchman'),
+  13:T('Noah Jacob,Gabe Keehn,James Yunis'),14:T('Cooper Birk,Nathaniel Kestenbaum,Leo Siscovick'),15:T('Joseph Kushner,Joseph Rosen,Cal Shulman'),
+  16:T('David Isak,Elan Lehr,Alex Zlatin'),17:T('William Isak,Zachary Peldman,Elijah Yahalom'),18:T('Eli Koslowe,Levi Schwalb,Bradley Wild')},
+  prelim:[['10:20',[[6,11],[12,4],[10,2],[5,18]]],['10:26',[[8,9],[15,3],[7,16],[1,17]]],['10:32',[[13,14],[2,18],[11,12],[6,5]]],
+   ['10:38',[[10,4],[9,17],[15,7],[3,8]]],['10:44',[[16,1],[14,18],[13,5],[11,2]]],['10:50',[[6,12],[9,15],[17,3],[7,8]]],
+   ['10:56',[[4,16],[10,13],[14,1],[11,5]]],['11:02',[[2,15],[18,9],[6,17],[12,3]]],['11:08',[[7,4],[8,16],[10,14],[13,1]]]],
+  po:[{id:'qf1',t:'11:20',h:1,r:'Quarterfinal 1',a:{s:1},b:{s:8}},{id:'qf2',t:'11:20',h:2,r:'Quarterfinal 2',a:{s:4},b:{s:5}},
+      {id:'qf3',t:'11:20',h:3,r:'Quarterfinal 3',a:{s:2},b:{s:7}},{id:'qf4',t:'11:20',h:4,r:'Quarterfinal 4',a:{s:3},b:{s:6}},
+      {id:'sf1',t:'11:30',h:1,r:'Semifinal 1',a:{w:'qf1'},b:{w:'qf2'}},{id:'sf2',t:'11:30',h:2,r:'Semifinal 2',a:{w:'qf3'},b:{w:'qf4'}},
+      {id:'f',t:'11:40',h:1,r:'Final',a:{w:'sf1'},b:{w:'sf2'}},{id:'staff',t:'11:48',h:1,r:'Champion v Staff',a:{w:'f'},b:{staff:1}}]}
+};
+const STAFF=-1, PLAYOFF=8;
+for(const k in DIVS){const d=DIVS[k];d.key=k;d.games=[];let n=0;
+  d.prelim.forEach(([t,gs],ri)=>gs.forEach((p,i)=>d.games.push({id:'p'+(++n),t,h:i+1,r:'Round '+(ri+1),round:ri+1,pre:true,a:p[0],b:p[1]})));
+  for(const g of d.po) d.games.push({...g});
+  d.byId=Object.fromEntries(d.games.map(g=>[g.id,g]));}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=t=>{const [h,m]=t.split(':').map(Number);return ((h-1)%12+1)+':'+String(m).padStart(2,'0')};
+const last=n=>n.split(' ').slice(-1)[0];
+const names=(d,t)=>d.teams[t].map(last).join(' · ');
+
+let results={}, shoots={}, db=null, mode='connecting', cur='g', picks={}, lastUndo=null, flash=null;
+
+/* ---------- logic ---------- */
+function sides(d,g,st){
+  const side=x=>{ if(typeof x==='number') return x;
+    if(x.staff) return STAFF;
+    if(x.s) return st.seeds?st.seeds[x.s-1]:null;
+    if(x.w) return winner(d,x.w,st);
+    return null};
+  return [side(g.a),side(g.b)];
+}
+function winner(d,id,st){const g=d.byId[id];const [a,b]=sides(d,g,st);const w=results[d.key+'-'+id];
+  return (a!=null&&b!=null&&(w===a||w===b))?w:null}
+function h2h(block,beat){let mid=[...block],top=[],bot=[],ch=true;
+  while(ch&&mid.length>1){ch=false;
+    const f=mid.find(x=>mid.every(y=>y===x||beat.has(x+'>'+y)));
+    if(f!=null){top.push(f);mid=mid.filter(x=>x!==f);ch=true;continue}
+    const l=mid.find(x=>mid.every(y=>y===x||beat.has(y+'>'+x)));
+    if(l!=null){bot.unshift(l);mid=mid.filter(x=>x!==l);ch=true}}
+  return [...top.map(x=>[x]),...(mid.length?[mid.sort((p,q)=>p-q)]:[]),...bot.map(x=>[x])]}
+function standings(d){
+  const ids=Object.keys(d.teams).map(Number), rec={}, beat=new Set();
+  ids.forEach(t=>rec[t]={t,w:0,l:0,left:0});
+  for(const g of d.games.filter(g=>g.pre)){const w=results[d.key+'-'+g.id];
+    if(w===g.a||w===g.b){const l=w===g.a?g.b:g.a;rec[w].w++;rec[l].l++;beat.add(w+'>'+l)} else {rec[g.a].left++;rec[g.b].left++}}
+  const done=ids.every(t=>rec[t].left===0);
+  const dp=Object.fromEntries(d.draw.map((t,i)=>[t,i])), byDraw=(a,b)=>dp[a]-dp[b];
+  const wins=[...new Set(ids.map(t=>rec[t].w))].sort((a,b)=>b-a);
+  const rows=[], needs=[]; let placed=0;
+  const push=(t,o)=>rows.push({...rec[t],...o});
+  for(const w of wins){const grp=ids.filter(t=>rec[t].w===w).sort(byDraw);const rank=placed+1,tied=grp.length>1;
+    if(placed>=PLAYOFF||placed+grp.length<=PLAYOFF){
+      /* whole record group is in (or out): order inside it is the random draw */
+      grp.forEach(t=>push(t,{rank,tied,drawn:tied,inn:placed<PLAYOFF,tag:''}));
+    } else {
+      /* this record group straddles the playoff line: head-to-head, then a shootout, decides who gets in */
+      const spots=PLAYOFF-placed, inn=[], wait=[], out=[], how={};let c=0;
+      for(const blk of h2h(grp,beat)){
+        if(c>=spots){out.push(...blk);blk.forEach(t=>how[t]='head-to-head')}
+        else if(c+blk.length<=spots){inn.push(...blk);blk.forEach(t=>how[t]='head-to-head')}
+        else{const key=d.key+'-'+[...blk].sort((a,b)=>a-b).join('-');const o=shoots[key];const take=spots-c;
+          const ok=Array.isArray(o)&&o.length===blk.length&&blk.every(t=>o.includes(t));
+          if(done&&ok){inn.push(...o.slice(0,take));out.push(...o.slice(take));blk.forEach(t=>how[t]='shootout')}
+          else{wait.push(...blk);needs.push({key,teams:[...blk].sort(byDraw),spots:take,rec:w+'-'+rec[blk[0]].l})}}
+        c+=blk.length}
+      inn.sort(byDraw).forEach(t=>push(t,{rank,tied,drawn:inn.length>1,inn:true,tag:how[t]||''}));
+      wait.sort(byDraw).forEach(t=>push(t,{rank,tied,inn:null,tag:''}));
+      out.forEach(t=>push(t,{rank,tied,inn:false,tag:how[t]||''}));
+    }
+    placed+=grp.length}
+  const seeds=(done&&!needs.length)?rows.filter(r=>r.inn).map(r=>r.t):null;
+  return {rows,done,needs,seeds}}
+function sideLabel(d,s){if(typeof s==='number')return 'Team '+s;if(s.staff)return 'Staff';if(s.s)return '#'+s.s+' seed';if(s.w)return d.byId[s.w].r+' winner';return ''}
+function waitWhy(d,g,st,a,b){
+  if(a==null||b==null){const s=a==null?g.a:g.b;
+    if(s.s) return st.done?'Waiting for the shootout for the last playoff spot.':'Starts when every first-round game is done.';
+    if(s.w) return 'Waiting for the '+d.byId[s.w].r+' winner.';}
+  const idx=d.games.indexOf(g);
+  for(const t of [a,b]){if(t===STAFF)continue;
+    const o=d.games.slice(0,idx).find(x=>x.h!==g.h&&winner(d,x.id,st)==null&&sides(d,x,st).includes(t));
+    if(o) return `Team ${t} still has a game on Hoop ${o.h} first.`}
+  return ''}
+
+/* ---------- rendering ---------- */
+function teamBtn(d,g,x,s,on){
+  if(x==null) return `<button class="tb" disabled><span class="num">?</span><span>${esc(sideLabel(d,s))}</span></button>`;
+  if(x===STAFF) return `<button class="tb" data-g="${g.id}" data-t="${STAFF}" ${on?'':'disabled'}><span class="num">S</span><span><b>Staff</b></span></button>`;
+  return `<button class="tb" data-g="${g.id}" data-t="${x}" ${on?'':'disabled'}><span class="num">${x}</span><span><b>Team ${x}</b><small>${esc(names(d,x))}</small></span></button>`}
+function deckLine(d,x,s){if(x==null)return `<div class="dt"><b>${esc(sideLabel(d,s))}</b></div>`;if(x===STAFF)return `<div class="dt"><b>Staff</b></div>`;return `<div class="dt"><b>Team ${x}</b><span>${esc(names(d,x))}</span></div>`}
+function hoopCard(d,n,st){
+  const q=d.games.filter(g=>g.h===n);
+  const i=q.findIndex(g=>winner(d,g.id,st)==null);
+  let h=`<div class="hoop ${flash===d.key+n?'flash':''}"><h3>Hoop ${n}<span>${i<0?'Finished':esc(q[i].r)}</span></h3>`;
+  if(i<0) return h+`<div class="empty">No more games on this hoop.</div></div>`;
+  const g=q[i];const [a,b]=sides(d,g,st);const on=a!=null&&b!=null;const why=waitWhy(d,g,st,a,b);
+  h+=`<div class="now"><div class="lab">Now playing</div>${teamBtn(d,g,a,g.a,on)}<div class="vs">vs</div>${teamBtn(d,g,b,g.b,on)}${why?`<p class="wait">${esc(why)}</p>`:''}</div>`;
+  const nx=q[i+1];
+  h+=`<div class="deck"><div class="lab">Up next${nx&&!nx.pre?' · '+esc(nx.r):''}</div>`;
+  if(nx){const [na,nb]=sides(d,nx,st);h+=deckLine(d,na,nx.a)+deckLine(d,nb,nx.b)}
+  else h+=`<div class="dt"><span>Nothing after this game</span></div>`;
+  return h+`</div></div>`}
+function renderTop(d,st){let h='';
+  const champ=winner(d,'f',st);
+  if(champ!=null){const sw=winner(d,'staff',st);
+    h+=`<div class="champ">Champion: Team ${champ} — ${esc(names(d,champ))}${sw===STAFF?' · Staff won the staff game':sw===champ?' · Beat the staff!':''}</div>`}
+  if(st.done&&st.needs.length) h+=`<div class="alert">First round is done. Teams are tied for the last playoff spot, so a shootout is needed before the playoffs start. Enter it under the hoops.</div>`;
+  $('top').innerHTML=h;
+  $('hoops').innerHTML=`<div class="sides">${d.sides.map(([lab,hs])=>`<div class="side"><div class="sidelab">${esc(lab)}</div><div class="hoops">${hs.map(n=>hoopCard(d,n,st)).join('')}</div></div>`).join('')}</div>`}
+function renderShoot(d,st){
+  if(!st.done||!st.needs.length){$('shoot').innerHTML='';return}
+  let h='';
+  for(const n of st.needs){const p=picks[n.key]||[];const sp=n.spots===1?'the last playoff spot':`the last ${n.spots} playoff spots`;
+    h+=`<div class="so"><h2>Shootout</h2><b>${n.teams.map(t=>'Team '+t).join(', ')}</b> all went ${n.rec} and are tied for ${sp}. Head-to-head doesn't settle it.
+      <div class="note">After the shootout, tap the ${n.spots===1?'winner':'top '+n.spots+' in order'}. ${n.spots===1?'That team goes':'They go'} to the playoffs; seeds still come from record and the random draw.</div>
+      <div class="row">${n.teams.map(t=>`<button data-k="${n.key}" data-pick="${t}" class="${p.includes(t)?'picked':''}">${p.includes(t)&&n.spots>1?(p.indexOf(t)+1)+'. ':''}Team ${t}</button>`).join('')}</div>
+      <div class="row"><button class="act" data-save="${n.key}" data-n="${n.spots}" ${p.length===n.spots?'':'disabled'}>Save shootout result</button><button data-clear="${n.key}">Start over</button></div></div>`}
+  $('shoot').innerHTML=h}
+function renderStandings(d,st){
+  let h=`<div class="shead"><h2>Standings</h2><p>Top ${PLAYOFF} make the playoffs</p></div><table><thead><tr><th>${st.done?'Seed':'#'}</th><th>Team</th><th class="r">W</th><th class="r">L</th><th class="r hide-s">Games left</th></tr></thead><tbody>`;
+  let seed=0;
+  st.rows.forEach((r,i)=>{const out=st.done&&r.inn===false;
+    const num=st.done?(r.inn?++seed:r.inn===null?'?':'–'):(r.tied?'T'+r.rank:r.rank);
+    const tags=[st.done&&r.tag?r.tag:'',st.done&&r.inn&&r.drawn?'random draw':'',st.done&&r.inn===null?'shootout':''].filter(Boolean);
+    h+=`<tr class="${out?'out':''}"><td class="seed">${num}</td><td><b>Team ${r.t}</b>${tags.map(x=>`<span class="tag">${x}</span>`).join('')}<small>${esc(names(d,r.t))}</small></td><td class="r">${r.w}</td><td class="r">${r.l}</td><td class="r hide-s">${r.left}</td></tr>`;
+    if(i===PLAYOFF-1&&st.rows.length>PLAYOFF) h+=`<tr class="line"><td colspan="5">Playoff line — top ${PLAYOFF} above</td></tr>`});
+  h+=`</tbody></table><p class="note">Seeds go by record. Teams with the same record are seeded by a random draw made ahead of time. Tied for the last playoff spot: head-to-head, then a shootout.</p>
+  <details class="note"><summary>Random draw order</summary>${d.draw.map(t=>'Team '+t).join(', ')}</details>`;
+  $('standings').innerHTML=h}
+function shortLab(s){if(s.staff)return 'Staff';if(s.s)return '#'+s.s;if(s.w)return s.w==='f'?'Champion':'W '+s.w.toUpperCase();return ''}
+function renderSchedule(d,st){
+  const H=Math.max(...d.games.map(g=>g.h));const slots=[...new Set(d.games.map(g=>g.t))];
+  let h=`<div class="shead"><h2>All games</h2><p>Highlighted = winner · tap to fix</p></div><div class="scroll"><table class="games"><thead><tr><th>Round</th>${Array.from({length:H},(_,i)=>`<th>Hoop ${i+1}</th>`).join('')}</tr></thead><tbody>`;
+  for(const t of slots){const gs=d.games.filter(g=>g.t===t);const f=gs[0];
+    const name=f.pre?f.r:f.id==='staff'?'Staff game':f.r.replace(/ \d$/,'')+(gs.length>1?'s':'');
+    const short=f.pre?'R'+f.round:f.id==='staff'?'Staff':f.id==='f'?'Final':f.id.slice(0,2).toUpperCase();
+    h+=`<tr class="${f.pre?'':'po'}"><td><div class="rn"><span class="lg">${esc(name)}</span><span class="sh">${esc(short)}</span></div><div class="pt">${fmt(t)}</div></td>${Array.from({length:H},(_,i)=>{const g=gs.find(x=>x.h===i+1);if(!g)return '<td></td>';
+      const [a,b]=sides(d,g,st);const w=winner(d,g.id,st);
+      const chip=(x,s)=>x==null?`<span class="lbl">${esc(shortLab(s))}</span>`:`<button class="sb ${w===x?'won':''}" data-g="${g.id}" data-t="${x}" ${a==null||b==null?'disabled':''}>${x===STAFF?'Staff':x}</button>`;
+      return `<td class="gc">${chip(a,g.a)}<span class="v"> v </span>${chip(b,g.b)}</td>`}).join('')}</tr>`}
+  $('schedule').innerHTML=h+`</tbody></table></div><p class="note">Times are the plan only. Tap a team to change who won; tap the highlighted one to clear it.</p>
+  <button class="wipe ${wipeArmed===d.key?'armed':''}" data-wipe="1">${wipeArmed===d.key?'Tap again to erase every '+d.name+' result':'Start over: erase all '+d.name+' results'}</button>`}
+function renderTeams(d){$('teams').innerHTML=Object.entries(d.teams).map(([n,p])=>`<div><span class="num">Team ${n}</span>${p.map(esc).join('<br>')}</div>`).join('')}
+function render(){const d=DIVS[cur];const st=standings(d);document.body.className=cur;
+  for(const [k,id] of [['g','tab-g'],['b','tab-b']]){if(cur===k)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current')}
+  renderTop(d,st);renderShoot(d,st);renderStandings(d,st);renderSchedule(d,st);renderTeams(d);
+  const s=$('sync');s.textContent=mode==='live'?'Live: everyone with the link sees the same results':mode==='local'?'Saved on this device only':'Connecting…';s.classList.toggle('live',mode==='live')}
+
+/* ---------- storage ---------- */
+function loadLocal(){try{results=JSON.parse(localStorage.getItem('bb-results')||'{}');shoots=JSON.parse(localStorage.getItem('bb-shoots')||'{}')}catch(e){}}
+function saveLocal(){try{localStorage.setItem('bb-results',JSON.stringify(results));localStorage.setItem('bb-shoots',JSON.stringify(shoots))}catch(e){}}
+async function setResult(key,w){if(w==null)delete results[key];else results[key]=w;render();
+  if(mode==='live'){try{const ref=db.doc('results/'+key);if(w==null)await ref.delete();else await ref.set({key,w,at:Date.now()})}catch(e){toast('Could not save. Check the connection and tap again.',false)}}
+  else saveLocal()}
+async function setShoot(key,order){if(order==null)delete shoots[key];else shoots[key]=order;render();
+  if(mode==='live'){try{const ref=db.doc('shootouts/'+key);if(order==null)await ref.delete();else await ref.set({key,order,at:Date.now()})}catch(e){toast('Could not save the shootout.',false)}}
+  else saveLocal()}
+function validKey(k){return typeof k==='string'&&/^[gb]-[a-z0-9-]+$/.test(k)}
+async function connect(){
+  const fallback=setTimeout(()=>{if(mode==='connecting'){mode='local';loadLocal();render()}},10000);
+  const c=window.claude;
+  if(!c||typeof c.use!=='function'){clearTimeout(fallback);mode='local';loadLocal();render();return}
+  try{db=await c.use('db')}catch(e){db=null}
+  clearTimeout(fallback);
+  if(!db){if(mode!=='local'){mode='local';loadLocal();render()}return}
+  mode='live';
+  db.collection('results').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Number.isInteger(v.w))r[v.key]=v.w}results=r;render()},()=>{});
+  db.collection('shootouts').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Array.isArray(v.order)&&v.order.every(Number.isInteger))r[v.key]=v.order}shoots=r;render()},()=>{});
+  render()}
+
+/* ---------- events ---------- */
+let toastTimer, wipeArmed=null, wipeTimer;
+function toast(msg,undo){$('toastMsg').textContent=msg;$('undo').style.display=undo?'':'none';$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),6000)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.tb[data-g],.sb[data-g]');
+  if(b&&!b.disabled){const d=DIVS[cur];const key=d.key+'-'+b.dataset.g;const t=Number(b.dataset.t);const prev=results[key]??null;
+    const next=prev===t?null:t;lastUndo={key,prev};const g=d.byId[b.dataset.g];
+    flash=b.classList.contains('tb')?d.key+g.h:null;setResult(key,next);setTimeout(()=>{flash=null;render()},700);
+    toast(next==null?`Hoop ${g.h}: result cleared`:`Hoop ${g.h}: ${t===STAFF?'Staff':'Team '+t} wins`,true);return}
+  const p=e.target.closest('[data-pick]');
+  if(p){const k=p.dataset.k,t=Number(p.dataset.pick);const a=picks[k]||[];const need=Number(document.querySelector(`[data-save="${k}"]`)?.dataset.n||99);
+    picks[k]=a.includes(t)?a.filter(x=>x!==t):a.length>=need?a:[...a,t];render();return}
+  const s=e.target.closest('[data-save]');if(s&&!s.disabled){const k=s.dataset.save;const all=k.split('-').slice(1).map(Number);const p0=picks[k]||[];setShoot(k,[...p0,...all.filter(t=>!p0.includes(t))]);delete picks[k];toast('Shootout saved — the playoffs are set',false);return}
+  const c=e.target.closest('[data-clear]');if(c){delete picks[c.dataset.clear];render();return}
+  const wp=e.target.closest('[data-wipe]');if(wp){const d=DIVS[cur];
+    if(wipeArmed!==d.key){wipeArmed=d.key;render();clearTimeout(wipeTimer);wipeTimer=setTimeout(()=>{wipeArmed=null;render()},5000);return}
+    wipeArmed=null;clearTimeout(wipeTimer);const pre=d.key+'-';
+    for(const k of Object.keys(results).filter(k=>k.startsWith(pre)))setResult(k,null);
+    for(const k of Object.keys(shoots).filter(k=>k.startsWith(pre)))setShoot(k,null);
+    lastUndo=null;toast(d.name+' results erased',false);render()}});
+$('undo').addEventListener('click',()=>{if(lastUndo){setResult(lastUndo.key,lastUndo.prev);lastUndo=null;$('toast').classList.remove('show')}});
+/* ---------- optional game timer (this device only) ---------- */
+const tm={len:300,left:300,end:null,iv:null,ac:null};
+const tfmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function tleft(){return tm.end!=null?(tm.end-Date.now())/1000:tm.left}
+function tdraw(){const l=tleft(),run=tm.end!=null;
+  $('tdisp').textContent=l<=0?'Time!':tfmt(l);
+  $('timer').classList.toggle('over',l<=0);$('timer').classList.toggle('low',l>0&&l<=10);
+  $('tgo').textContent=run?'Pause':l<=0?'Start again':l<tm.len?'Resume':'Start';
+  for(const b of document.querySelectorAll('[data-len]'))b.classList.toggle('on',Number(b.dataset.len)===tm.len)}
+function buzz(){try{const a=tm.ac;if(!a)return;[0,.4,.8].forEach(o=>{const os=a.createOscillator(),g=a.createGain();os.type='square';os.frequency.value=520;g.gain.value=.2;os.connect(g);g.connect(a.destination);os.start(a.currentTime+o);os.stop(a.currentTime+o+.3)})}catch(e){}}
+function tstop(){if(tm.end!=null)tm.left=Math.max(0,tleft());tm.end=null;clearInterval(tm.iv)}
+function ttick(){if(tm.end!=null&&tleft()<=0){tm.end=null;tm.left=0;clearInterval(tm.iv);buzz()}tdraw()}
+$('tgo').addEventListener('click',()=>{
+  if(tm.end!=null){tstop();tdraw();return}
+  if(tm.left<=0)tm.left=tm.len;
+  try{tm.ac=tm.ac||new (window.AudioContext||window.webkitAudioContext)();tm.ac.resume()}catch(e){}
+  tm.end=Date.now()+tm.left*1000;clearInterval(tm.iv);tm.iv=setInterval(ttick,200);tdraw()});
+$('treset').addEventListener('click',()=>{tstop();tm.left=tm.len;tdraw()});
+$('timer').addEventListener('click',e=>{const L=e.target.closest('[data-len]'),A=e.target.closest('[data-adj]');
+  if(L){tstop();tm.len=Number(L.dataset.len);tm.left=tm.len;tdraw()}
+  if(A){const v=Number(A.dataset.adj);if(tm.end!=null){tm.end+=v*1000;if(tleft()<=0)ttick()}else tm.left=Math.max(0,tm.left+v);tdraw()}});
+function tshow(on){$('timer').hidden=!on;$('ttoggle').setAttribute('aria-pressed',String(on));try{localStorage.setItem('bb-timer',on?'1':'0')}catch(e){}}
+$('ttoggle').addEventListener('click',()=>tshow($('timer').hidden));
+try{if(localStorage.getItem('bb-timer')==='1')tshow(true)}catch(e){}
+function route(){cur=location.hash==='#boys'?'b':location.hash==='#girls'?'g':cur;try{localStorage.setItem('bb-div',cur)}catch(e){}
+  if(tm.end==null&&tm.left===tm.len){tm.len=tm.left=cur==='b'?240:300}
+  tdraw();render()}
+try{const s=localStorage.getItem('bb-div');if(s==='b'||s==='g')cur=s}catch(e){}
+addEventListener('hashchange',route);
+route();connect();
+}
+</script>
+</body>
+</html>
