@@ -51,8 +51,12 @@ main{padding:20px 0 48px;display:grid;gap:24px}
 .side{background:var(--tint);border-radius:18px;padding:10px 12px 12px}
 .sidelab{font:700 18px "Barlow Condensed",sans-serif;color:var(--ink);margin:0 4px 8px}
 .hoops{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
-.hoop{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 1px 4px #0d153026}
-.hoop h3{margin:0;background:var(--brand);color:var(--bink);font-size:24px;line-height:1.2;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.hca{--hc:#1b48ab;--hci:#fff;--ht:light-dark(#e9effc,#15245a)}
+.hcb{--hc:#ffcc33;--hci:#2d2100;--ht:light-dark(#fff6d6,#3a3214)}
+body.g .hca{--hc:#ff9999;--hci:#1a0a0c;--ht:light-dark(#ffeeee,#3a1d24)}
+body.g .hcb{--hc:#c8475a;--hci:#fff;--ht:light-dark(#fbe3e7,#43202a)}
+.hoop{background:var(--ht);border:3px solid var(--hc);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 6px #0d153026}
+.hoop h3{margin:0;background:var(--hc);color:var(--hci);font-size:24px;line-height:1.2;padding:7px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .hoop h3 span{font:600 15px Barlow,sans-serif;text-align:right}
 .now{padding:12px 12px 14px;display:grid;gap:6px}
 .lab{font-size:14px;font-weight:700;color:var(--ink)}
@@ -65,7 +69,7 @@ main{padding:20px 0 48px;display:grid;gap:24px}
 .tb:disabled{cursor:default;border-style:dashed;color:var(--mute);background:transparent}
 .vs{font-size:13px;color:var(--mute);text-align:center;line-height:1}
 .wait{font-size:14px;color:var(--warn);font-weight:700;margin:4px 0 0}
-.deck{margin-top:auto;background:var(--deck);border-top:2px solid var(--line);padding:10px 14px 12px}
+.deck{margin-top:auto;background:var(--panel);border-top:3px solid var(--hc);padding:10px 14px 12px}
 .deck .lab{color:var(--mute);margin-bottom:2px}
 .dt{line-height:1.3;padding:3px 0}
 .dt b{font-weight:700;display:block}
@@ -94,6 +98,7 @@ tr.line td{background:var(--acc);color:var(--accink);font-weight:700;font-size:1
 details.note summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
 .games th,.games td{text-align:center;padding:7px 4px}
 .games th:first-child,.games td:first-child{text-align:left;padding-left:2px}
+.games th.hh{color:var(--ink);border-bottom:5px solid var(--hc)}
 .games tbody tr:nth-child(odd) td{background:var(--deck)}
 .games tr.po td:first-child .rn{color:var(--ink)}
 .rn{font:700 17px "Barlow Condensed",sans-serif;line-height:1.1;white-space:nowrap}
@@ -251,7 +256,7 @@ function deckLine(d,x,s){if(x==null)return `<div class="dt"><b>${esc(sideLabel(d
 function hoopCard(d,n,st){
   const q=d.games.filter(g=>g.h===n);
   const i=q.findIndex(g=>winner(d,g.id,st)==null);
-  let h=`<div class="hoop ${flash===d.key+n?'flash':''}"><h3>Hoop ${n}<span>${i<0?'Finished':esc(q[i].r)}</span></h3>`;
+  let h=`<div class="hoop hc${n%2?'a':'b'} ${flash===d.key+n?'flash':''}"><h3>Hoop ${n}<span>${i<0?'Finished':esc(q[i].r)}</span></h3>`;
   if(i<0) return h+`<div class="empty">No more games on this hoop.</div></div>`;
   const g=q[i];const [a,b]=sides(d,g,st);const on=a!=null&&b!=null;const why=waitWhy(d,g,st,a,b);
   h+=`<div class="now"><div class="lab">Now playing</div>${teamBtn(d,g,a,g.a,on)}<div class="vs">vs</div>${teamBtn(d,g,b,g.b,on)}${why?`<p class="wait">${esc(why)}</p>`:''}</div>`;
@@ -290,7 +295,7 @@ function renderStandings(d,st){
 function shortLab(s){if(s.staff)return 'Staff';if(s.s)return '#'+s.s;if(s.w)return s.w==='f'?'Champion':'W '+s.w.toUpperCase();return ''}
 function renderSchedule(d,st){
   const H=Math.max(...d.games.map(g=>g.h));const slots=[...new Set(d.games.map(g=>g.t))];
-  let h=`<div class="shead"><h2>All games</h2><p>Highlighted = winner · tap to fix</p></div><div class="scroll"><table class="games"><thead><tr><th>Round</th>${Array.from({length:H},(_,i)=>`<th>Hoop ${i+1}</th>`).join('')}</tr></thead><tbody>`;
+  let h=`<div class="shead"><h2>All games</h2><p>Highlighted = winner · tap to fix</p></div><div class="scroll"><table class="games"><thead><tr><th>Round</th>${Array.from({length:H},(_,i)=>`<th class="hh hc${(i+1)%2?'a':'b'}">Hoop ${i+1}</th>`).join('')}</tr></thead><tbody>`;
   for(const t of slots){const gs=d.games.filter(g=>g.t===t);const f=gs[0];
     const name=f.pre?f.r:f.id==='staff'?'Staff game':f.r.replace(/ \d$/,'')+(gs.length>1?'s':'');
     const short=f.pre?'R'+f.round:f.id==='staff'?'Staff':f.id==='f'?'Final':f.id.slice(0,2).toUpperCase();
