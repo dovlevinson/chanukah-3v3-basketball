@@ -148,26 +148,24 @@ details.note summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 {
 const T=s=>s.split(',');
 const DIVS={
- g:{name:'Girls',draw:[10,2,3,7,4,6,11,9,1,8,5],sides:[['Left side',[1]],['Right side',[2]]],teams:{
-  1:T('Keira Fogel,Georgette Frommer,Olivia Pines'),2:T('Sydney Brenner,Aria Halali,Winnie Herman'),3:T('Kira Edell,Sarah Kessler,Joelle Kestenbaum'),
-  4:T('Noa Bleier,Alexandra Lieberman,Grace Pinewski'),5:T('Layla Csillag,Emmy Gdanski,Emma Weitzner'),6:T('Liya Dushey,Joelle Rosen,Lily Schwebel'),
-  7:T('Claire Ausubel,Remy Gewirtz,Bella Lauer'),8:T('Emily Banda,Nora Schwalb,Bella Schwalbe'),9:T('Shayna Alter,Kaydin Herman,Phoebe Yunger'),
-  10:T('Ziva McCormick,Paige Schmell,Livia Seligsohn'),11:T('Amelia Attias,Morgan Blumstein,Katie Dyckman')},
-  prelim:[['10:20',[[7,9],[11,8]]],['10:27',[[3,6],[5,1]]],['10:34',[[10,4],[2,7]]],['10:41',[[3,11],[6,9]]],['10:48',[[4,2],[5,8]]],['10:55',[[1,10]]]],
+ g:{name:'Girls',draw:[6,8,5,10,7,3,9,2,1,4],sides:[['Left side',[1]],['Right side',[2]]],teams:{
+  1:T('Keira Fogel,Georgette Frommer,Paige Schmell'),2:T('Sydney Brenner,Maya Kahane,Nora Schwalb'),3:T('Kira Edell,Sarah Kessler,Joelle Kestenbaum'),
+  4:T('Noa Bleier,Alexandra Lieberman,Grace Pinewski'),5:T('Layla Csillag,Emmy Gdanski,Emma Weitzner'),6:T('Liya Dushey,Jane Parker,Lily Schwebel'),
+  7:T('Claire Ausubel,Remy Gewirtz,Bella Lauer'),8:T('Ziva McCormick,Amelia Attias,Winnie Herman'),9:T('Shayna Alter,Kaydin Herman,Phoebe Yunger'),
+  10:T('Emily Banda,Olivia Pines,Morgan Blumstein')},
+  prelim:[['10:20',[[3,4],[6,9]]],['10:28',[[2,7],[10,5]]],['10:36',[[9,8],[1,3]]],['10:44',[[5,6],[2,4]]],['10:52',[[10,1],[8,7]]]],
   po:[{id:'qf1',t:'11:02',h:1,r:'Quarterfinal 1',a:{s:1},b:{s:8}},{id:'qf2',t:'11:02',h:2,r:'Quarterfinal 2',a:{s:4},b:{s:5}},
       {id:'qf3',t:'11:09',h:1,r:'Quarterfinal 3',a:{s:2},b:{s:7}},{id:'qf4',t:'11:09',h:2,r:'Quarterfinal 4',a:{s:3},b:{s:6}},
       {id:'sf1',t:'11:16',h:1,r:'Semifinal 1',a:{w:'qf1'},b:{w:'qf2'}},{id:'sf2',t:'11:16',h:2,r:'Semifinal 2',a:{w:'qf3'},b:{w:'qf4'}},
       {id:'f',t:'11:23',h:1,r:'Final',a:{w:'sf1'},b:{w:'sf2'}},{id:'staff',t:'11:30',h:1,r:'Champion v Staff',a:{w:'f'},b:{staff:1}}]},
- b:{name:'Boys',draw:[7,2,4,3,16,18,12,13,8,6,15,14,5,17,9,1,10,11],sides:[['Left side',[1,2]],['Right side',[3,4]]],teams:{
-  1:T('David Elias,Jacob Illouz,Josh Pavel'),2:T('Jacob Gabbay,Rome Glezerman,Harrison Setton'),3:T('Jack Blumenthal,Eli Pinewski,Jacob Weingarten'),
-  4:T('Eitan Brickman,Oscar Lichtman,James Moskovic'),5:T('Robert Kushner,Noah Lauer,Jakey Rich'),6:T('Charlie Feldman,Phin Lazar,Charlie Straus'),
+ b:{name:'Boys',draw:[1,12,3,10,15,5,8,7,13,16,2,11,14,9,6,4],sides:[['Left side',[1,2]],['Right side',[3,4]]],teams:{
+  1:T('David Elias,Jacob Illouz,Josh Pavel'),2:T('Jacob Gabbay,Rome Glezerman,Harrison Setton'),3:T('Jack Blumenthal,Eli Pinewski,Eli Koslowe'),
+  4:T('Eitan Brickman,Oscar Lichtman,James Moskovic'),5:T('Levi Schwalb,Noah Lauer,Miles Zupnick'),6:T('Charlie Feldman,Phin Lazar,Charlie Straus'),
   7:T('Henry Marcovici,William Mirvis,Ami Sommer'),8:T('Abe Dauber,Kai Shoshany,George Yunger'),9:T('Jake Kaminetzky,Philip Klein,Matthew Silberman'),
-  10:T('Daniel Ehrenfeld,Howie Ness,Jonathan Sulemanoff'),11:T('Jared Greenspan,Raphi Greenspan,Miles Zupnick'),12:T('Jacob Kret,David Schwalbe,Adin Tuchman'),
-  13:T('Noah Jacob,Gabe Keehn,James Yunis'),14:T('Cooper Birk,Nathaniel Kestenbaum,Leo Siscovick'),15:T('Joseph Kushner,Joseph Rosen,Cal Shulman'),
-  16:T('David Isak,Elan Lehr,Alex Zlatin'),17:T('William Isak,Zachary Peldman,Elijah Yahalom'),18:T('Eli Koslowe,Levi Schwalb,Bradley Wild')},
-  prelim:[['10:20',[[6,11],[12,4],[10,2],[5,18]]],['10:26',[[8,9],[15,3],[7,16],[1,17]]],['10:32',[[13,14],[2,18],[11,12],[6,5]]],
-   ['10:38',[[10,4],[9,17],[15,7],[3,8]]],['10:44',[[16,1],[14,18],[13,5],[11,2]]],['10:50',[[6,12],[9,15],[17,3],[7,8]]],
-   ['10:56',[[4,16],[10,13],[14,1],[11,5]]],['11:02',[[2,15],[18,9],[6,17],[12,3]]],['11:08',[[7,4],[8,16],[10,14],[13,1]]]],
+  10:T('Daniel Ehrenfeld,Howie Ness,Jonathan Sulemanoff'),11:T('Jared Greenspan,Joseph Rosen,Jakey Rich'),12:T('Jacob Kret,David Schwalbe,Adin Tuchman'),
+  13:T('Noah Jacob,Gabe Keehn,James Yunis'),14:T('Cooper Birk,Nathaniel Kestenbaum,Leo Siscovick'),15:T('David Isak,Elan Lehr,Alex Zlatin'),
+  16:T('William Isak,Zachary Peldman,Elijah Yahalom')},
+  prelim:[['10:20',[[14,15],[11,12],[16,6],[7,9]]],['10:27',[[1,8],[4,2],[13,10],[5,3]]],['10:34',[[14,7],[9,6],[16,12],[15,11]]],['10:41',[[2,5],[8,10],[4,1],[13,3]]],['10:48',[[6,12],[7,16],[14,11],[15,9]]],['10:55',[[1,2],[13,8],[3,10],[5,4]]],['11:02',[[6,15],[7,12],[9,11],[16,14]]],['11:09',[[4,3],[10,5],[2,8],[13,1]]]],
   po:[{id:'qf1',t:'11:20',h:1,r:'Quarterfinal 1',a:{s:1},b:{s:8}},{id:'qf2',t:'11:20',h:2,r:'Quarterfinal 2',a:{s:4},b:{s:5}},
       {id:'qf3',t:'11:20',h:3,r:'Quarterfinal 3',a:{s:2},b:{s:7}},{id:'qf4',t:'11:20',h:4,r:'Quarterfinal 4',a:{s:3},b:{s:6}},
       {id:'sf1',t:'11:30',h:1,r:'Semifinal 1',a:{w:'qf1'},b:{w:'qf2'}},{id:'sf2',t:'11:30',h:2,r:'Semifinal 2',a:{w:'qf3'},b:{w:'qf4'}},
@@ -313,13 +311,13 @@ function render(){const d=DIVS[cur];const st=standings(d);document.body.classNam
   const s=$('sync');s.textContent=mode==='live'?'Live: everyone with the link sees the same results':mode==='local'?'Saved on this device only':'Connecting…';s.classList.toggle('live',mode==='live')}
 
 /* ---------- storage ---------- */
-function loadLocal(){try{results=JSON.parse(localStorage.getItem('bb-results')||'{}');shoots=JSON.parse(localStorage.getItem('bb-shoots')||'{}')}catch(e){}}
-function saveLocal(){try{localStorage.setItem('bb-results',JSON.stringify(results));localStorage.setItem('bb-shoots',JSON.stringify(shoots))}catch(e){}}
+function loadLocal(){try{results=JSON.parse(localStorage.getItem('bb2-results')||'{}');shoots=JSON.parse(localStorage.getItem('bb2-shoots')||'{}')}catch(e){}}
+function saveLocal(){try{localStorage.setItem('bb2-results',JSON.stringify(results));localStorage.setItem('bb2-shoots',JSON.stringify(shoots))}catch(e){}}
 async function setResult(key,w){if(w==null)delete results[key];else results[key]=w;render();
-  if(mode==='live'){try{const ref=db.doc('results/'+key);if(w==null)await ref.delete();else await ref.set({key,w,at:Date.now()})}catch(e){toast('Could not save. Check the connection and tap again.',false)}}
+  if(mode==='live'){try{const ref=db.doc('results2/'+key);if(w==null)await ref.delete();else await ref.set({key,w,at:Date.now()})}catch(e){toast('Could not save. Check the connection and tap again.',false)}}
   else saveLocal()}
 async function setShoot(key,order){if(order==null)delete shoots[key];else shoots[key]=order;render();
-  if(mode==='live'){try{const ref=db.doc('shootouts/'+key);if(order==null)await ref.delete();else await ref.set({key,order,at:Date.now()})}catch(e){toast('Could not save the shootout.',false)}}
+  if(mode==='live'){try{const ref=db.doc('shootouts2/'+key);if(order==null)await ref.delete();else await ref.set({key,order,at:Date.now()})}catch(e){toast('Could not save the shootout.',false)}}
   else saveLocal()}
 function validKey(k){return typeof k==='string'&&/^[gb]-[a-z0-9-]+$/.test(k)}
 async function connect(){
@@ -330,8 +328,8 @@ async function connect(){
   clearTimeout(fallback);
   if(!db){if(mode!=='local'){mode='local';loadLocal();render()}return}
   mode='live';
-  db.collection('results').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Number.isInteger(v.w))r[v.key]=v.w}results=r;render()},()=>{});
-  db.collection('shootouts').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Array.isArray(v.order)&&v.order.every(Number.isInteger))r[v.key]=v.order}shoots=r;render()},()=>{});
+  db.collection('results2').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Number.isInteger(v.w))r[v.key]=v.w}results=r;render()},()=>{});
+  db.collection('shootouts2').onSnapshot(s=>{const r={};for(const doc of s.docs){const v=doc.data();if(validKey(v.key)&&Array.isArray(v.order)&&v.order.every(Number.isInteger))r[v.key]=v.order}shoots=r;render()},()=>{});
   render()}
 
 /* ---------- events ---------- */
